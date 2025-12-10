@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizador Personal Minimalista</title>
+<style>
+:root {
+    --clr-bg-main: #fcfcfc;
+    --clr-bg-card: #ffffff;
+    --clr-text-main: #4a4a4a;
+    --clr-primary-soft: #b0c4de;
+    --clr-primary-dark: #6495ed;
+    --clr-secondary-soft: #f08080;
+    --clr-mint-soft: #98fb98;
+    --clr-crema: #fffacd;
+    --clr-sombra-suave: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --clr-sombra-profunda: 0 8px 20px rgba(0, 0, 0, 0.15);
+    --radius-l: 18px;
+    --radius-s: 10px;
+    --anim-speed: 0.4s;
+    --font-size-base: 16px;
+}
+
+* {
+    box-sizing: border-box;
+    transition: all var(--anim-speed) ease-in-out;
+}
+
+html {
+    font-size: var(--font-size-base);
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--clr-bg-main);
+    color: var(--clr-text-main);
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+header {
+    background: var(--clr-bg-card);
+    box-shadow: var(--clr-sombra-suave);
+    padding: 1rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+main {
+    padding: 1rem;
+    position: relative;
+    max-width: 100vw;
+    overflow-x: hidden;
+}
+
+.section-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--clr-bg-main);
+    /* Ajuste de padding para móviles */
+    padding-top: calc(1rem + 60px);
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-bottom: 1rem;
+    z-index: 100;
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+    overflow-y: auto;
+    transition: transform var(--anim-speed) ease-in-out, opacity var(--anim-speed) ease-in-out;
+}
+
+.section-container.active {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: all;
+    max-width: 100%;
+}
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 2rem auto;
+}
+
+.card, .menu-btn {
+    background: var(--clr-bg-card);
+    border-radius: var(--radius-l);
+    padding: 1.5rem;
+    box-shadow: var(--clr-sombra-suave);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    max-width: 100%; /* Asegura que no se desborden */
+}
+
+.menu-btn {
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--clr-text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.menu-btn:hover, .menu-btn:focus {
+    transform: translateY(-3px);
+    box-shadow: var(--clr-sombra-profunda);
+    outline: 2px solid var(--clr-primary-dark);
+    outline-offset: 2px;
+}
+
+.btn-icon {
+    width: 24px;
+    height: 24px;
+    fill: var(--clr-primary-dark);
+}
+
+.back-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 101;
+    background: var(--clr-bg-card);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-s);
+    cursor: pointer;
+    font-size: 1rem;
+    box-shadow: var(--clr-sombra-suave);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--clr-primary-soft);
+    border-radius: var(--radius-s);
+    background: var(--clr-crema);
+    color: var(--clr-text-main);
+    max-width: 100%; /* Asegura que no se desborden */
+    min-height: 48px; /* Mejora el área de toque */
+    font-size: 1em; /* Asegura un buen tamaño de fuente */
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+button.btn-primary {
+    background: var(--clr-primary-dark);
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: var(--radius-s);
+    cursor: pointer;
+    font-weight: bold;
+    min-height: 48px; /* Mejora el área de toque */
+}
+
+button.btn-primary:hover, button.btn-primary:focus {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.problem-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+}
+.problem-details { flex-grow: 1; min-width: 60%; padding-right: 10px; } /* Ajuste */
+.problem-actions { min-width: 35%; text-align: right; display: flex; justify-content: flex-end; } /* Ajuste para mejor control */
+.problem-actions button { margin-left: 0.5rem; min-width: 38px; min-height: 38px;}
+
+.matriz-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1.5rem;
+    height: calc(100vh - 150px);
+    min-height: 500px;
+}
+.cuadrante {
+    padding: 1rem;
+    border-radius: var(--radius-l);
+    overflow-y: auto;
+}
+
+#cuadrante-prioridad { background-color: #ffe0e0; border: 2px solid #f08080; }
+#cuadrante-importante { background-color: #fff8e1; border: 2px solid #ffcc80; }
+#cuadrante-poco { background-color: #e0f7fa; border: 2px solid #80deea; }
+#cuadrante-no_indisp { background-color: #f3e5f5; border: 2px solid #ce93d8; }
+
+.cuadrante-item {
+    background: var(--clr-bg-card);
+    padding: 0.6rem;
+    margin-bottom: 0.5rem;
+    border-radius: var(--radius-s);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    font-size: 0.9rem;
+}
+
+.control-table {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.control-column h4 { text-align: center; }
+
+.item-control-in { color: #1e8449; background-color: #e8f5e9; }
+.item-control-in.alt { color: white; background-color: #2ecc71; }
+
+.item-control-out { color: #c0392b; background-color: #fdedec; }
+.item-control-out.alt { color: white; background-color: #e74c3c; }
+
+.control-item-row {
+    padding: 0.8rem;
+    margin-bottom: 0.5rem;
+    border-radius: var(--radius-s);
+    font-size: 0.95rem;
+}
+
+.plazos-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.plazos-table th, .plazos-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    word-wrap: break-word;
+}
+
+.plazos-table th {
+    background-color: var(--clr-primary-soft);
+    font-weight: 600;
+}
+
+.status-vencido { background-color: #f08080; color: white; padding: 0.3rem 0.6rem; border-radius: var(--radius-s); }
+.status-pendiente { background-color: #98fb98; color: #1e8449; padding: 0.3rem 0.6rem; border-radius: var(--radius-s); }
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal-content {
+    background: var(--clr-bg-card);
+    padding: 2rem;
+    border-radius: var(--radius-l);
+    width: 95%; /* Ajuste para móvil */
+    max-width: 700px;
+    max-height: 95vh; /* Evita desbordamiento vertical */
+    overflow-y: auto; /* Permite scroll interno */
+    box-shadow: var(--clr-sombra-profunda);
+    margin: 10px; /* Pequeño margen para asegurar que no toque los bordes */
+}
+
+#solutionContent, #noteEditContent {
+    resize: vertical;
+    overflow: auto;
+    white-space: pre-wrap;
+    min-height: 200px;
+    font-family: monospace;
+}
+
+#diaryAuth input { max-width: 300px; display: block; margin: 1rem auto; }
+
+.note-summary {
+    cursor: pointer;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-s);
+    border-left: 5px solid var(--clr-primary-dark);
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+}
+
+#toast {
+    visibility: hidden;
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: var(--radius-s);
+    padding: 16px;
+    position: fixed;
+    z-index: 3000;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    box-shadow: var(--clr-sombra-profunda);
+    font-weight: 500;
+}
+
+#toast.show {
+    visibility: visible;
+    animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+@keyframes fadein {
+    from {bottom: 0; opacity: 0;}
+    to {bottom: 30px; opacity: 1;}
+}
+
+@keyframes fadeout {
+    from {opacity: 1;}
+    to {opacity: 0;}
+}
+
+@media (max-width: 768px) {
+    html {
+        font-size: 14px;
+    }
+    header { padding: 0.5rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.2rem; }
+    .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+    .menu-btn { padding: 1.2rem; font-size: 1rem; }
+    .matriz-grid {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: auto;
+    }
+    .cuadrante { min-height: 200px; }
+    .control-table { grid-template-columns: 1fr; }
+    .section-container {
+        padding-top: calc(0.5rem + 50px); /* Ajuste del padding superior */
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+        padding-bottom: 0.5rem;
+    }
+    .modal-content { 
+        padding: 1rem;
+        width: 98%; /* Ligeramente más ancho */
+        max-width: 98%;
+    }
+    
+    /* Layout para la lista primigenia en móvil */
+    .problem-item {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 0.8rem 0;
+    }
+    .problem-details {
+        min-width: 100%;
+        padding-right: 0;
+        margin-bottom: 0.5rem;
+    }
+    .problem-actions {
+        min-width: 100%;
+        text-align: left;
+        justify-content: flex-start;
+    }
+    .problem-actions button {
+        margin-left: 0;
+        margin-right: 0.5rem;
+    }
+
+    /* Tablas responsivas */
+    .plazos-table th, .plazos-table td {
+        padding: 0.5rem;
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+    .plazos-table thead { display: none; }
+    .plazos-table tr {
+        display: block;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(0,0,0,0.1);
+        border-radius: var(--radius-s);
+    }
+    .plazos-table tr td:before {
+        content: attr(data-label);
+        font-weight: bold;
+        display: inline-block;
+        width: 100px;
+        margin-right: 1rem;
+        font-size: 0.85rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Organizador Personal</h1>
+</header>
+
+<main id="mainMenu">
+    <div class="menu-grid">
+        <button class="menu-btn" onclick="openSection('s-primigenia')">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+            Lista Primigenia
+        </button>
+        <button class="menu-btn" onclick="openSection('s-matriz')">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-1.22-9-5.71-9-11s3.93-9.78 9-11zm2 0v20c5.07-1.22 9-5.71 9-11s-3.93-9.78-9-11z"/></svg>
+            Matriz de Importancia
+        </button>
+        <button class="menu-btn" onclick="openSection('s-control')">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            Control vs No Control
+        </button>
+        <button class="menu-btn" onclick="openSection('s-plazos')">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M17 12h-5V5h5v7zM16 1v2H8V1H6v2H5c-1.11 0-1.99.89-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>
+            Plazos y Fechas Límite
+        </button>
+        <button class="menu-btn" onclick="openSection('s-soluciones')">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19c-3.87 0-7 3.13-7 7 0 2.68 1.54 5.04 3.82 6.32L12 22l5.18-5.68C18.46 13.04 20 10.68 20 7c0-3.87-3.13-7-7-7zm0 13c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+            Sección de Soluciones
+        </button>
+        <button class="menu-btn" onclick="openSection('s-notas')">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7h4V5H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h4v-2H6v-3h4v-2H6z"/></svg>
+            Diario / Notas Personales
+        </button>
+    </div>
+</main>
+
+<div id="s-primigenia" class="section-container">
+    <button class="back-btn" onclick="closeSection('s-primigenia')">← Menú</button>
+    <div class="card" style="margin-top: 1rem;">
+        <h2>📋 Lista Primigenia</h2>
+        <form id="problemForm">
+            <input type="text" id="pName" placeholder="Nombre del problema" required>
+            <select id="pCat">
+                <option value="prioridad">Prioridad</option>
+                <option value="importante">Importante</option>
+                <option value="poco">Poco importante</option>
+                <option value="no_indisp">No indispensable</option>
+            </select>
+            <select id="pControl">
+                <option value="dentro">Dentro de tu control</option>
+                <option value="fuera">Fuera de tu control</option>
+            </select>
+            <input type="date" id="pDate" required>
+            <button type="submit" class="btn-primary">Guardar Problema</button>
+        </form>
+    </div>
+    <div class="card" style="margin-top: 1rem;">
+        <h3>Problemas Registrados</h3>
+        <div id="problemsListContainer"></div>
+    </div>
+</div>
+
+<div id="s-matriz" class="section-container">
+    <button class="back-btn" onclick="closeSection('s-matriz')">← Menú</button>
+    <h2 style="margin-top: 1rem;">📊 Matriz de Importancia/Prioridad</h2>
+    <div class="matriz-grid">
+        <div id="cuadrante-prioridad" class="cuadrante"><h4>Prioridad</h4></div>
+        <div id="cuadrante-importante" class="cuadrante"><h4>Importante</h4></div>
+        <div id="cuadrante-poco" class="cuadrante"><h4>Poco importante</h4></div>
+        <div id="cuadrante-no_indisp" class="cuadrante"><h4>No indispensable</h4></div>
+    </div>
+</div>
+
+<div id="s-control" class="section-container">
+    <button class="back-btn" onclick="closeSection('s-control')">← Menú</button>
+    <h2 style="margin-top: 1rem;">⚖️ Control vs No Control</h2>
+    <div class="control-table">
+        <div class="control-column">
+            <h4>Dentro de tu Control (Verde)</h4>
+            <div id="listControlIn"></div>
+        </div>
+        <div class="control-column">
+            <h4>Fuera de tu Control (Rojo)</h4>
+            <div id="listControlOut"></div>
+        </div>
+    </div>
+</div>
+
+<div id="s-plazos" class="section-container">
+    <button class="back-btn" onclick="closeSection('s-plazos')">← Menú</button>
+    <h2 style="margin-top: 1rem;">📅 Plazos y Fechas Límite</h2>
+    <div class="card">
+        <table class="plazos-table">
+            <thead>
+                <tr>
+                    <th>Problema</th>
+                    <th style="width: 25%;">Fecha Límite</th>
+                    <th style="width: 20%;">Estado</th>
+                </tr>
+            </thead>
+            <tbody id="plazosTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="s-soluciones" class="section-container">
+    <button class="back-btn" onclick="closeSection('s-soluciones')">← Menú</button>
+    <h2 style="margin-top: 1rem;">💡 Sección de Soluciones</h2>
+    <p>Haz clic en un problema para definir su solución.</p>
+    <div class="card" id="solutionsListContainer"></div>
+</div>
+
+<div id="s-notas" class="section-container">
+    <button class="back-btn" onclick="closeSection('s-notas')">← Menú</button>
+    <h2 style="margin-top: 1rem;">📔 Diario / Notas Personales</h2>
+    <div id="diaryAuth" class="card">
+        <h4 id="authPrompt"></h4>
+        <input type="password" id="diaryPassInput" placeholder="Contraseña">
+        <button onclick="handleDiaryAuth()" class="btn-primary">Acceder / Crear</button>
+    </div>
+    <div id="diaryContent" style="display: none;">
+        <p style="text-align: center; font-style: italic; color: #a0a0a0;">"Desahógate libremente"</p>
+        <div class="card">
+            <h3>Nueva Nota</h3>
+            <input type="text" id="noteTitle" placeholder="Título (opcional)">
+            <textarea id="noteContent" rows="10" placeholder="Escribe tu nota aquí..."></textarea>
+            <button onclick="saveNewNote()" class="btn-primary">Guardar Nota</button>
+        </div>
+
+        <div class="card" style="margin-top: 1rem;">
+            <h3>Historial de Notas</h3>
+            <input type="text" id="noteSearch" onkeyup="renderNotes()" placeholder="Buscar por título o fecha (AAAA-MM-DD)">
+            <div id="notesListContainer"></div>
+        </div>
+    </div>
+</div>
+
+<div id="solutionModal" class="modal-overlay" onclick="if(event.target.id === 'solutionModal') closeModal('solutionModal')">
+    <div class="modal-content">
+        <h3 id="modalSolutionTitle"></h3>
+        <p>Escribe tu solución aquí. El área permite scroll horizontal y vertical si es necesario.</p>
+        <textarea id="solutionContent"></textarea>
+        <div style="margin-top:1rem; text-align:right;">
+            <button onclick="closeModal('solutionModal')" style="margin-right:1rem;">Cancelar</button>
+            <button onclick="saveProblemSolution()" class="btn-primary">Guardar Solución</button>
+        </div>
+    </div>
+</div>
+
+<div id="noteEditModal" class="modal-overlay" onclick="if(event.target.id === 'noteEditModal') closeModal('noteEditModal')">
+    <div class="modal-content">
+        <h3>Editar Nota</h3>
+        <input type="text" id="noteEditTitle" placeholder="Título de la nota">
+        <textarea id="noteEditContent"></textarea>
+        <p style="font-size: 0.8rem; margin-top: 10px;">Creada: <span id="noteEditCreated"></span> | Modificada: <span id="noteEditModified"></span></p>
+        <div style="margin-top:1rem; text-align:right;">
+            <button onclick="deleteNoteAndCloseModal(currentNoteId)" style="background: var(--clr-secondary-soft); color: white; border: none; padding: 0.8rem 1.5rem; border-radius: var(--radius-s); margin-right: 1rem;">Eliminar</button>
+            <button onclick="closeModal('noteEditModal')" style="margin-right:1rem;">Cerrar</button>
+            <button onclick="saveNoteChanges()" class="btn-primary">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let problems = [];
+let diary = { pass: null, notes: [] };
+let currentProblemId = null;
+let currentNoteId = null;
+
+function loadData() {
+    try {
+        problems = JSON.parse(localStorage.getItem('problems')) || [];
+        // Corrección de carga: Asegurar que diary.notes sea un array
+        const loadedDiary = JSON.parse(localStorage.getItem('diary')) || {};
+        diary.pass = loadedDiary.pass || null;
+        diary.notes = Array.isArray(loadedDiary.notes) ? loadedDiary.notes : [];
+    } catch (e) {
+        // En caso de corrupción de datos en localStorage
+        console.error("Error loading data from localStorage:", e);
+        problems = [];
+        diary = { pass: null, notes: [] };
+        showToast("Error de carga. Datos reseteados.");
+    }
+}
+
+function saveData(key, data) {
+    try {
+        localStorage.setItem(key, JSON.stringify(data));
+        showToast("Guardado correctamente");
+    } catch (e) {
+        console.error("Error saving data to localStorage:", e);
+        showToast("Error al guardar los datos.");
+    }
+}
+
+function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.innerText = msg;
+    t.className = "show";
+    setTimeout(() => { t.className = t.className.replace("show", ""); }, 3000);
+}
+
+function openSection(id) {
+    document.querySelectorAll('.section-container').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('mainMenu').style.display = 'none';
+    document.body.style.overflowY = 'hidden'; // Ocultar scroll de body
+    renderSection(id);
+}
+
+function closeSection(id) {
+    document.getElementById(id).classList.remove('active');
+    document.getElementById('mainMenu').style.display = 'block';
+    document.body.style.overflowY = 'auto'; // Restaurar scroll de body
+}
+
+function renderSection(id) {
+    if (id === 's-primigenia') renderPrimigenia();
+    if (id === 's-matriz') renderMatriz();
+    if (id === 's-control') renderControl();
+    if (id === 's-plazos') renderPlazos();
+    if (id === 's-soluciones') renderSolutions();
+    if (id === 's-notas') initDiary();
+}
+
+function formatDateTime(dateStr) {
+    const d = new Date(dateStr);
+    if (isNaN(d)) return 'Fecha Inválida';
+    return d.toLocaleDateString('es-ES') + ' ' + d.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+}
+
+function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    if (isNaN(d)) return 'Fecha Inválida';
+    return d.toLocaleDateString('es-ES', {year: 'numeric', month: '2-digit', day: '2-digit'});
+}
+
+function simpleConfirm(message) {
+    // Usar window.confirm para una implementación simple, ya que está permitido para este tipo de aplicación
+    return window.confirm(message);
+}
+
+document.getElementById('problemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pName = document.getElementById('pName').value.trim();
+    const pDate = document.getElementById('pDate').value.trim();
+    if (!pName) {
+        showToast("El nombre del problema no puede estar vacío.");
+        return;
+    }
+    if (!pDate) {
+        showToast("Debes seleccionar una fecha límite.");
+        return;
+    }
+
+    const newProb = {
+        id: Date.now(),
+        name: pName,
+        category: document.getElementById('pCat').value,
+        control: document.getElementById('pControl').value,
+        deadline: pDate,
+        solution: ""
+    };
+    problems.push(newProb);
+    saveData('problems', problems);
+    document.getElementById('problemForm').reset();
+    renderPrimigenia();
+});
+
+function renderPrimigenia() {
+    const container = document.getElementById('problemsListContainer');
+    container.innerHTML = '';
+    problems.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'problem-item card';
+        div.innerHTML = `
+            <div class="problem-details">
+                <strong>${p.name}</strong><br>
+                <small>Categoría: ${p.category} | Control: ${p.control} | Plazo: ${formatDate(p.deadline)}</small>
+            </div>
+            <div class="problem-actions">
+                <button onclick="editProblemName(${p.id})" style="background: var(--clr-primary-soft); color: var(--clr-text-main); border: none; padding: 0.4rem; border-radius: var(--radius-s);">✏️</button>
+                <button onclick="deleteProblem(${p.id})" style="background: var(--clr-secondary-soft); color: white; border: none; padding: 0.4rem; border-radius: var(--radius-s);">🗑️</button>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function editProblemName(id) {
+    const p = problems.find(x => x.id === id);
+    if (!p) return;
+    const newName = prompt("Editar nombre del problema:", p.name);
+    if (newName !== null && newName.trim() !== "") {
+        p.name = newName.trim();
+        saveData('problems', problems);
+        renderPrimigenia();
+    }
+}
+
+function deleteProblem(id) {
+    if (simpleConfirm("¿Estás seguro de eliminar este problema?")) {
+        problems = problems.filter(p => p.id !== id);
+        saveData('problems', problems);
+        renderPrimigenia();
+        showToast("Problema eliminado");
+    }
+}
+
+function renderMatriz() {
+    document.getElementById('cuadrante-prioridad').innerHTML = '<h4>Prioridad</h4>';
+    document.getElementById('cuadrante-importante').innerHTML = '<h4>Importante</h4>';
+    document.getElementById('cuadrante-poco').innerHTML = '<h4>Poco importante</h4>';
+    document.getElementById('cuadrante-no_indisp').innerHTML = '<h4>No indispensable</h4>';
+    
+    problems.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'cuadrante-item';
+        item.innerText = p.name;
+        
+        const targetId = `cuadrante-${p.category}`;
+        const target = document.getElementById(targetId);
+        if (target) target.appendChild(item);
+    });
+}
+
+function renderControl() {
+    const inDiv = document.getElementById('listControlIn');
+    const outDiv = document.getElementById('listControlOut');
+    inDiv.innerHTML = '';
+    outDiv.innerHTML = '';
+
+    const inProbs = problems.filter(p => p.control === 'dentro');
+    const outProbs = problems.filter(p => p.control === 'fuera');
+
+    inProbs.forEach((p, idx) => {
+        const d = document.createElement('div');
+        d.className = 'control-item-row item-control-in ' + (idx % 2 === 0 ? 'alt' : '');
+        d.innerText = p.name;
+        inDiv.appendChild(d);
+    });
+
+    outProbs.forEach((p, idx) => {
+        const d = document.createElement('div');
+        d.className = 'control-item-row item-control-out ' + (idx % 2 === 0 ? 'alt' : '');
+        d.innerText = p.name;
+        outDiv.appendChild(d);
+    });
+}
+
+function renderPlazos() {
+    const container = document.getElementById('plazosTableBody');
+    container.innerHTML = '';
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    const sorted = [...problems].sort((a,b) => new Date(a.deadline) - new Date(b.deadline));
+
+    sorted.forEach(p => {
+        const deadlineDate = new Date(p.deadline + 'T00:00:00');
+        const isExpired = deadlineDate < now;
+        const statusClass = isExpired ? 'status-vencido' : 'status-pendiente';
+        const statusText = isExpired ? 'Vencido' : 'Pendiente';
+
+        const row = document.createElement('tr');
+        row.setAttribute('data-label', p.name);
+
+        row.innerHTML = `
+            <td data-label="Problema">${p.name}</td>
+            <td data-label="Fecha Límite">${formatDate(p.deadline)}</td>
+            <td data-label="Estado"><span class="${statusClass}">${statusText}</span></td>
+        `;
+        container.appendChild(row);
+    });
+}
+
+function renderSolutions() {
+    const container = document.getElementById('solutionsListContainer');
+    container.innerHTML = '';
+
+    problems.forEach(p => {
+        const d = document.createElement('div');
+        d.className = 'note-summary';
+        // Asegurar que el evento onclick funciona bien en táctiles
+        d.onclick = () => openSolutionModal(p.id);
+        d.innerHTML = `
+            <strong>${p.name}</strong>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.9rem; color: ${p.solution ? '#1e8449' : '#a0a0a0'};">
+                ${p.solution ? 'Solución definida: ' + p.solution.substring(0, 80) + (p.solution.length > 80 ? '...' : '') : 'Sin solución definida'}
+            </p>
+        `;
+        container.appendChild(d);
+    });
+}
+
+function openSolutionModal(id) {
+    const p = problems.find(x => x.id === id);
+    if (!p) return;
+    currentProblemId = id;
+    document.getElementById('modalSolutionTitle').innerText = `Solución para: ${p.name}`;
+    document.getElementById('solutionContent').value = p.solution || '';
+    document.getElementById('solutionModal').style.display = 'flex';
+}
+
+function saveProblemSolution() {
+    if (!currentProblemId) return;
+    const txt = document.getElementById('solutionContent').value;
+    const p = problems.find(x => x.id === currentProblemId);
+    if (p) {
+        p.solution = txt;
+        saveData('problems', problems);
+        renderSolutions();
+    }
+    closeModal('solutionModal');
+}
+
+function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+    currentProblemId = null;
+    currentNoteId = null;
+}
+
+function initDiary() {
+    const authDiv = document.getElementById('diaryAuth');
+    const contentDiv = document.getElementById('diaryContent');
+    const input = document.getElementById('diaryPassInput');
+    input.value = '';
+
+    if (!diary.pass) {
+        document.getElementById('authPrompt').innerText = "Establece una contraseña para tu diario personal:";
+        authDiv.style.display = 'block';
+        contentDiv.style.display = 'none';
+    } else {
+        document.getElementById('authPrompt').innerText = "Introduce tu contraseña para acceder al diario:";
+        authDiv.style.display = 'block';
+        contentDiv.style.display = 'none';
+    }
+    renderNotes();
+}
+
+function handleDiaryAuth() {
+    const input = document.getElementById('diaryPassInput').value.trim();
+    if (!input) return showToast("Por favor, introduce una contraseña válida.");
+
+    if (!diary.pass) {
+        diary.pass = input;
+        saveData('diary', diary);
+        unlockDiary();
+        showToast("Contraseña establecida y diario desbloqueado.");
+    } else {
+        if (input === diary.pass) {
+            unlockDiary();
+            showToast("Diario desbloqueado.");
+        } else {
+            showToast("Contraseña incorrecta.");
+        }
+    }
+}
+
+function unlockDiary() {
+    document.getElementById('diaryAuth').style.display = 'none';
+    document.getElementById('diaryContent').style.display = 'block';
+    renderNotes();
+}
+
+function saveNewNote() {
+    const titleInput = document.getElementById('noteTitle');
+    const contentInput = document.getElementById('noteContent');
+    const content = contentInput.value.trim();
+    let title = titleInput.value.trim();
+
+    if (!content) return showToast("La nota no puede estar vacía.");
+
+    if (!title) {
+        title = content.substring(0, 30) + (content.length > 30 ? '...' : '...');
+    }
+
+    // Corrección: Asegurar que el ID sea único y las fechas sean ISO strings
+    const now = new Date().toISOString();
+    const newNote = {
+        id: Date.now(),
+        title: title,
+        content: content,
+        created: now,
+        modified: now
+    };
+
+    diary.notes.unshift(newNote);
+    saveData('diary', diary);
+    titleInput.value = '';
+    contentInput.value = '';
+    renderNotes();
+}
+
+function renderNotes() {
+    const container = document.getElementById('notesListContainer');
+    // Corrección: Trim para que la búsqueda sea más robusta
+    const searchTerm = document.getElementById('noteSearch').value.toLowerCase().trim();
+    container.innerHTML = '';
+
+    const filteredNotes = diary.notes.filter(n => 
+        // Corrección: Asegurar que las propiedades existan antes de llamar a toLowerCase
+        (n.title && n.title.toLowerCase().includes(searchTerm)) || 
+        (n.content && n.content.toLowerCase().includes(searchTerm)) ||
+        (n.created && formatDate(n.created).includes(searchTerm))
+    );
+
+    filteredNotes.forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'note-summary card';
+        // Asegurar que el evento onclick funciona bien en táctiles
+        d.onclick = () => openNoteModal(n.id);
+        d.innerHTML = `
+            <strong style="display: block;">${n.title}</strong>
+            <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; color: #777;">
+                ${n.content.substring(0, 100)}${n.content.length > 100 ? '...' : ''}
+            </p>
+            <p style="margin: 0; font-size: 0.75rem; color: #a0a0a0;">
+                Creada: ${formatDateTime(n.created)} | Modificada: ${formatDateTime(n.modified)}
+            </p>
+        `;
+        container.appendChild(d);
+    });
+}
+
+function openNoteModal(id) {
+    const n = diary.notes.find(x => x.id === id);
+    if (!n) return;
+    currentNoteId = id;
+    
+    // Corrección: Asegurar que el contenido completo se cargue sin problemas en el textarea
+    document.getElementById('noteEditTitle').value = n.title || '';
+    document.getElementById('noteEditContent').value = n.content || '';
+
+    // Asegurar que las fechas se muestren correctamente
+    document.getElementById('noteEditCreated').innerText = formatDateTime(n.created || new Date().toISOString());
+    document.getElementById('noteEditModified').innerText = formatDateTime(n.modified || new Date().toISOString());
+    document.getElementById('noteEditModal').style.display = 'flex';
+}
+
+function saveNoteChanges() {
+    const nIndex = diary.notes.findIndex(x => x.id === currentNoteId);
+    if (nIndex === -1) return;
+    const n = diary.notes[nIndex];
+
+    const newTitle = document.getElementById('noteEditTitle').value.trim();
+    const newContent = document.getElementById('noteEditContent').value.trim();
+
+    if (!newContent) return showToast("El contenido no puede estar vacío.");
+
+    n.title = newTitle || "Nota sin título";
+    n.content = newContent;
+    
+    // Corrección: Asegurar que la fecha de modificación se actualice
+    n.modified = new Date().toISOString(); 
+
+    diary.notes[nIndex] = n;
+    saveData('diary', diary);
+    renderNotes();
+    closeModal('noteEditModal');
+    showToast("Nota actualizada.");
+}
+
+function deleteNoteAndCloseModal(id) {
+    if (simpleConfirm("¿Estás seguro de eliminar esta nota?")) {
+        diary.notes = diary.notes.filter(n => n.id !== id);
+        saveData('diary', diary);
+        renderNotes();
+        closeModal('noteEditModal');
+        showToast("Nota eliminada.");
+    }
+}
+
+loadData();
+</script>
+
+</body>
+</html>
